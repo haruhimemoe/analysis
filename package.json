@@ -1,0 +1,69 @@
+{
+  "name": "@haruhimemoe/analysis",
+  "version": "0.1.0",
+  "description": "osu! player analysis as data: zod schemas and pure functions for skill profiles from scores, self-assessment adjustments, and how well a player fits a map or mappool.",
+  "keywords": [
+    "osu",
+    "osu!",
+    "skill",
+    "analysis",
+    "tournament",
+    "mappool",
+    "training",
+    "zod"
+  ],
+  "homepage": "https://github.com/haruhimemoe/analysis#readme",
+  "bugs": "https://github.com/haruhimemoe/analysis/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/haruhimemoe/analysis.git"
+  },
+  "license": "MIT",
+  "author": "David (https://dvh.sh)",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "packageManager": "bun@1.4.2",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "bun run clean && tsc -p tsconfig.build.json",
+    "check": "biome check .",
+    "check:fix": "biome check --write .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:dist": "bun run build && node scripts/smoke.mjs",
+    "check:consumer": "bun run build && node scripts/check-consumer.mjs",
+    "prepublishOnly": "bun run check && bun run typecheck && bun run test && bun run test:dist"
+  },
+  "peerDependencies": {
+    "zod": "^4.0.16"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.15",
+    "@types/node": "26.6.5",
+    "@vitest/coverage-v8": "5.0.3",
+    "typescript": "7.0.2",
+    "vitest": "5.0.3",
+    "zod": "4.6.5"
+  }
+}
