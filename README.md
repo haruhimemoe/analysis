@@ -44,6 +44,20 @@ Each skill has its own unit. Compare a player's aim with a map's aim, not with t
 
 A rating follows usual play: scores far above or below the rest (outside 1.5 interquartile ranges) are dropped as pop-offs or bad days, and the rating is the mean of the best remaining values. `peak` keeps the single best; `spread` shows consistency. Scores lose half their weight every `halfLifeDays` (365 by default). Pinned scores count like best scores, so players who don't farm pp can still show their level.
 
+## More
+
+| Function | What it gives |
+| --- | --- |
+| `classifyMap(map, mods?)` | a map's primary category (a skill or "tech"), runner-up and skill shares |
+| `playFrequency(plays, { timeZone, now, weeks })` | weekday by hour grid, plays per week, mod shares, star and length histograms, top mappers |
+| `skillDrivers(samples, skill, { now })` / `skillTrend(samples, skill)` | the scores behind a skill rating; its monthly top average |
+| `compareProfiles(a, b, pool?)` | who is ahead per skill, shared mod bucket and pool map |
+| `teamProfile(members)` | best rating and holder per skill and bucket, weak skills |
+| `assignPlayers(members, pool, { perMap, maxShare })` | who plays each map, hardest maps filled first |
+| `draftAdvice(us, them, pool, { perMap, taken, reserved })` | every open map's edge, the best pick and the best ban |
+
+Match costs are not here: `@haruhimemoe/osu/match` has `matchCosts`.
+
 ## License
 
 MIT

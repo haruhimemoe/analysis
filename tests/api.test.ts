@@ -4,7 +4,7 @@
  *       stays peer-only, browser-safe, headed and small.
  * @author David @dvhsh (https://dvh.sh)
  * @created Wed Dec 16, 2026
- * @modified Wed Dec 16, 2026
+ * @modified Fri Dec 18, 2026
  */
 
 import { readdirSync, readFileSync } from "node:fs";
@@ -13,6 +13,22 @@ import { describe, expect, it } from "vitest";
 import * as root from "../src/index.js";
 
 const API = [
+  "DraftStepSchema",
+  "EVEN",
+  "MAP_CATEGORIES",
+  "MIN_SHARE",
+  "MIX_MARGIN",
+  "PlayTimeSchema",
+  "assignPlayers",
+  "classifyMap",
+  "compareProfiles",
+  "draftAdvice",
+  "edgeOf",
+  "playFrequency",
+  "skillDrivers",
+  "skillTrend",
+  "teamLoad",
+  "teamProfile",
   "AdjustmentsSchema",
   "BUCKETS",
   "CLAIMS",

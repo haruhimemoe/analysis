@@ -5,7 +5,7 @@
  *       mappool or a practice list.
  * @author David @dvhsh (https://dvh.sh)
  * @created Wed Dec 16, 2026
- * @modified Wed Dec 16, 2026
+ * @modified Fri Dec 18, 2026
  */
 
 export {
@@ -18,6 +18,15 @@ export {
   RangeSchema,
 } from "./adjust.js";
 export {
+  classifyMap,
+  MAP_CATEGORIES,
+  type MapCategory,
+  type MapClass,
+  MIN_SHARE,
+  MIX_MARGIN,
+} from "./classify.js";
+export { type Comparison, compareProfiles, type Edge, EVEN, edgeOf } from "./compare.js";
+export {
   type FitInput,
   fitMap,
   fitPool,
@@ -27,6 +36,14 @@ export {
   VERDICTS,
   type Verdict,
 } from "./fit.js";
+export {
+  type Bin,
+  type Frequency,
+  type FrequencyOptions,
+  PlayTimeSchema,
+  type PlayTimes,
+  playFrequency,
+} from "./frequency.js";
 export {
   type BucketRead,
   buildProfile,
@@ -57,3 +74,17 @@ export {
   type SkillValues,
   shown,
 } from "./skills.js";
+export {
+  type Assignment,
+  assignPlayers,
+  type DraftAdvice,
+  type DraftStep,
+  DraftStepSchema,
+  draftAdvice,
+  type MapEdge,
+  type Member,
+  type TeamProfile,
+  teamLoad,
+  teamProfile,
+} from "./team.js";
+export { type SkillDriver, type SkillTrendPoint, skillDrivers, skillTrend } from "./trend.js";

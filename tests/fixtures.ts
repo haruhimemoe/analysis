@@ -3,10 +3,10 @@
  * @desc Helpers: a map after mods and a score on it, with overrides.
  * @author David @dvhsh (https://dvh.sh)
  * @created Wed Dec 16, 2026
- * @modified Wed Dec 16, 2026
+ * @modified Fri Dec 18, 2026
  */
 
-import type { MapDemand, Sample } from "../src/index.js";
+import type { MapDemand, Profile, Sample, Skill } from "../src/index.js";
 
 /** A 6* map with 3 aim and 2.5 speed. */
 export const map = (over: Partial<MapDemand> = {}): MapDemand => ({
@@ -45,3 +45,35 @@ export const sample = (over: Partial<Sample> = {}): Sample => ({
 
 /** The date the tests run "at". */
 export const NOW = new Date("2026-12-16T00:00:00Z");
+
+/** A profile with the given ratings (others as map()'s demand, precision as aim) and NM stars. */
+export const profile = (ratings: Partial<Record<Skill, number>> = {}, nmStars = 6): Profile => {
+  const base: Record<Skill, number> = {
+    aim: 3,
+    speed: 2.5,
+    stamina: 2.5,
+    accuracy: 9,
+    reading: 9.5,
+    precision: ratings.aim ?? 3,
+    ...ratings,
+  };
+  const skills = {} as Profile["skills"];
+  for (const [skill, rating] of Object.entries(base) as [Skill, number][])
+    skills[skill] = {
+      rating,
+      peak: rating,
+      spread: 0,
+      outliers: 0,
+      confidence: 1,
+      samples: 20,
+      claim: null,
+    };
+  return {
+    skills,
+    buckets: {
+      NM: { count: 10, stars: nmStars, accuracy: 0.98, lastPlayed: "2026-12-01T00:00:00Z" },
+    },
+    used: 10,
+    excluded: 0,
+  };
+};
