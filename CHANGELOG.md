@@ -6,18 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-### Added
-
-- `SkillRead.stars`: the mean star rating of the top scores behind a skill's rating.
-
-### Fixed
-
-- Stamina's index is measured at the lower of the usual stars and the stars of the long maps it reads. A player who mostly plays short DT maps no longer gets a low stamina index just because DT sets their usual stars.
-
 ## [0.2.0] - 2026-12-19
 
 ### Added
 
+- `SkillRead.stars`: the mean star rating of the top scores behind a skill's rating.
+- Stamina's index is measured at the lower of the usual stars and the stars of the long maps it reads, so a player who mostly plays short DT maps isn't read as low on stamina.
 - Skill index: `skillIndex`, `profileIndex`, `profileIndexAt`, `usualStars`, `INDEX_MID` and the `SkillIndex` type. Each skill gets a 0 to 100 number measured against what maps at the player's usual star rating ask for: 50 matches it, 100 is twice that. `profileIndexAt` puts two players on one scale. `expectedAt` is now exported.
 - `weakestSkill`: the lowest index among skills with enough confidence. Use it instead of comparing raw ratings, which are in different units.
 - Sub-skills: `SUB_SKILLS`, `SUB_SKILL_IDS`, `parentOf`, `subDemand`, `subShares`, `buildSubSkills` and `MIN_SUB_SAMPLES`. Fourteen sub-skills split the six skills by map shape (jumps, flow, sliders, bursts, streams, deathstreams, sustained, od, rhythm, low AR, high AR, hidden, small CS, sharp angles). Sub-skill indexes sit on their parent skill's scale.
