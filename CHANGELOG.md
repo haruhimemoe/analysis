@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-19
+
 ### Added
 
 - `classifyMap` and `MAP_CATEGORIES`: what a map is mostly about (aim, speed, stamina, accuracy, reading, precision), or "tech" when no skill leads by `MIX_MARGIN` or an aim map is slider-heavy. Each skill is judged against what a typical map of the same star rating asks for.
@@ -13,11 +15,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `skillDrivers` and `skillTrend`: the scores behind a skill rating and its month by month top average.
 - `compareProfiles` and `edgeOf`: two players per skill, per shared mod bucket and per pool map, with an "even" band (`EVEN`, 3%).
 - `teamProfile`, `assignPlayers`, `teamLoad`, `draftAdvice` and `DraftStepSchema`: team coverage and weak skills, who plays each map, and pick and ban advice against another team.
-
-## [0.1.0] - 2026-12-18
-
-### Added
-
 - `SampleSchema` and `MapDemandSchema`: a score and its map's difficulty after mods. `bucketOf` sorts mods into `BUCKETS` (NM, HD, HR, HDHR, DT, HT, EZ, FL).
 - `SKILLS` (aim, speed, stamina, accuracy, reading, precision) with `demand`, `execution` and `shown`.
 - `AdjustmentsSchema` and `judge`: off-day ranges, dropped scores, ignored chokes per bucket, and self-ratings (`CLAIMS`).
