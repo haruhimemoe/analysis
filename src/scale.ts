@@ -90,15 +90,19 @@ export type SkillIndex = {
  * @function profileIndexAt
  * @param profile {Profile} a profile
  * @param stars {number} the star rating to measure against, for comparing players on one scale
- * @returns {SkillIndex} each skill's index; a skill is null when its rating or confidence is 0
+ * @returns {SkillIndex} each skill's index; a skill is null when its rating or confidence is 0.
+ *          Stamina is measured at the lower of stars and its own long maps' stars
  */
 export const profileIndexAt = (profile: Profile, stars: number): SkillIndex => {
   const skills = {} as SkillIndex["skills"];
   for (const skill of SKILLS) {
     const read = profile.skills[skill];
+    // Stamina only reads long maps, so it is measured at their stars when those are lower:
+    // a player who farms short DT maps is not held to DT stars on stamina.
+    const at = skill === "stamina" && read.stars > 0 ? Math.min(stars, read.stars) : stars;
     skills[skill] =
       read.rating > 0 && read.confidence > 0
-        ? { index: skillIndex(read.rating, skill, stars), confidence: read.confidence }
+        ? { index: skillIndex(read.rating, skill, at), confidence: read.confidence }
         : null;
   }
   return { stars, skills };

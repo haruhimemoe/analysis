@@ -7,7 +7,7 @@
  *       player who doesn't farm pp can show their level.
  * @author David @dvhsh (https://dvh.sh)
  * @created Wed Dec 16, 2026
- * @modified Wed Dec 16, 2026
+ * @modified Sat Dec 19, 2026
  */
 
 import { type Adjustments, type Claim, judge } from "./adjust.js";
@@ -24,6 +24,8 @@ export type SkillRead = {
   outliers: number;
   confidence: number;
   samples: number;
+  /** Mean star rating of the top scores behind the rating (0 with none). */
+  stars: number;
   claim: Claim | null;
 };
 
@@ -96,6 +98,7 @@ export const buildProfile = (
     const age = Math.max(0, (now - Date.parse(j.sample.playedAt)) / DAY);
     return {
       values: shown(j.sample, { ignoreChokes: j.ignoreChokes }),
+      stars: j.sample.map.stars,
       weight: Number.isFinite(age) ? 0.5 ** (age / halfLife) : 0,
     };
   });
@@ -103,10 +106,11 @@ export const buildProfile = (
   const skills = {} as Record<Skill, SkillRead>;
   for (const skill of SKILLS) {
     const items = weighed
-      .map((w) => ({ value: w.values[skill], weight: w.weight }))
+      .map((w) => ({ value: w.values[skill], weight: w.weight, stars: w.stars }))
       .filter((i) => i.value > 0);
     const recent = items.reduce((n, i) => n + i.weight, 0);
     const read = typical(items, top);
+    const best = [...items].sort((a, b) => b.value - a.value).slice(0, top);
     skills[skill] = {
       rating: read.value,
       peak: Math.max(0, ...items.map((i) => i.value)),
@@ -114,6 +118,7 @@ export const buildProfile = (
       outliers: read.outliers,
       confidence: Math.min(1, recent / top),
       samples: items.length,
+      stars: best.length ? best.reduce((n, i) => n + i.stars, 0) / best.length : 0,
       claim: claims[skill] ?? null,
     };
   }

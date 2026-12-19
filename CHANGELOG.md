@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `SkillRead.stars`: the mean star rating of the top scores behind a skill's rating.
+
+### Fixed
+
+- Stamina's index is measured at the lower of the usual stars and the stars of the long maps it reads. A player who mostly plays short DT maps no longer gets a low stamina index just because DT sets their usual stars.
+
 ## [0.2.0] - 2026-12-19
 
 ### Added

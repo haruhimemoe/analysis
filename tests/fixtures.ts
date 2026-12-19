@@ -66,6 +66,7 @@ export const profile = (ratings: Partial<Record<Skill, number>> = {}, nmStars = 
       outliers: 0,
       confidence: 1,
       samples: 20,
+      stars: 0,
       claim: null,
     };
   return {

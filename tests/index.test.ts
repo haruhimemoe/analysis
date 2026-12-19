@@ -55,6 +55,13 @@ describe("profileIndex", () => {
     expect(index?.skills.stamina?.index).toBe(25);
   });
 
+  it("measures stamina at its own long maps' stars when they sit below the usual stars", () => {
+    const p = profile({ stamina: 1.25 });
+    const dtFarmer = { ...p, skills: { ...p.skills, stamina: { ...p.skills.stamina, stars: 3 } } };
+    // stamina 1.25 against 3 star maps (expected 1.248) reads as about even, not weak
+    expect(profileIndex(dtFarmer)?.skills.stamina?.index).toBe(50);
+  });
+
   it("nulls skills without a read and is null without usual stars", () => {
     const p = profile({ stamina: 0 });
     expect(profileIndex(p)?.skills.stamina).toBeNull();
