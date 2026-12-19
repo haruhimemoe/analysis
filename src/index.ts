@@ -5,7 +5,7 @@
  *       mappool or a practice list.
  * @author David @dvhsh (https://dvh.sh)
  * @created Wed Dec 16, 2026
- * @modified Fri Dec 18, 2026
+ * @modified Sat Dec 19, 2026
  */
 
 export {
@@ -65,15 +65,39 @@ export {
   type Source,
 } from "./sample.js";
 export {
+  expectedAt,
+  INDEX_MID,
+  profileIndex,
+  profileIndexAt,
+  type SkillIndex,
+  skillIndex,
+  usualStars,
+  weakestSkill,
+} from "./scale.js";
+export { type MapShape, MapShapeSchema } from "./shape.js";
+export {
   accuracyShown,
+  countsForStamina,
   demand,
   type ExecutionOptions,
   execution,
   SKILLS,
   type Skill,
   type SkillValues,
+  STAMINA_MIN_SECONDS,
   shown,
 } from "./skills.js";
+export {
+  buildSubSkills,
+  MIN_SUB_SAMPLES,
+  parentOf,
+  SUB_SKILL_IDS,
+  SUB_SKILLS,
+  type SubSkill,
+  type SubSkillRead,
+  subDemand,
+  subShares,
+} from "./subskills.js";
 export {
   type Assignment,
   assignPlayers,

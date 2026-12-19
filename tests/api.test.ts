@@ -4,7 +4,7 @@
  *       stays peer-only, browser-safe, headed and small.
  * @author David @dvhsh (https://dvh.sh)
  * @created Wed Dec 16, 2026
- * @modified Fri Dec 18, 2026
+ * @modified Sat Dec 19, 2026
  */
 
 import { readdirSync, readFileSync } from "node:fs";
@@ -51,6 +51,23 @@ const API = [
   "ok",
   "practicePlan",
   "shown",
+  "INDEX_MID",
+  "MIN_SUB_SAMPLES",
+  "MapShapeSchema",
+  "STAMINA_MIN_SECONDS",
+  "SUB_SKILLS",
+  "SUB_SKILL_IDS",
+  "buildSubSkills",
+  "countsForStamina",
+  "expectedAt",
+  "parentOf",
+  "profileIndex",
+  "profileIndexAt",
+  "skillIndex",
+  "subDemand",
+  "subShares",
+  "usualStars",
+  "weakestSkill",
 ];
 
 const files = readdirSync("src").map((f) => [f, readFileSync(join("src", f), "utf8")] as const);

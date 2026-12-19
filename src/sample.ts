@@ -6,10 +6,11 @@
  *       difficulty itself. Also sorts a score's mods into the bucket a mappool would use.
  * @author David @dvhsh (https://dvh.sh)
  * @created Wed Dec 16, 2026
- * @modified Wed Dec 16, 2026
+ * @modified Sat Dec 19, 2026
  */
 
 import { z } from "zod";
+import { MapShapeSchema } from "./shape.js";
 
 /** A map's difficulty after mods: star rating, its parts, and the settings a player sees. */
 export const MapDemandSchema = z.object({
@@ -36,7 +37,8 @@ export const SOURCES = ["pinned", "best", "recent", "firsts", "other"] as const;
 /** One of SOURCES. */
 export type Source = (typeof SOURCES)[number];
 
-/** One score, reduced to what the analysis needs. */
+/** One score, reduced to what the analysis needs. shape is optional: without it a score counts
+ * toward skills only, never sub-skills. */
 export const SampleSchema = z.object({
   scoreId: z.number().int().positive(),
   beatmapId: z.number().int().positive(),
@@ -49,6 +51,7 @@ export const SampleSchema = z.object({
   maxCombo: z.number().int().positive(),
   passed: z.boolean(),
   map: MapDemandSchema,
+  shape: MapShapeSchema.optional(),
 });
 
 /** One score. */

@@ -6,7 +6,7 @@
  *       These are v0 heuristics built on difficulty attributes, not a ground truth.
  * @author David @dvhsh (https://dvh.sh)
  * @created Wed Dec 16, 2026
- * @modified Wed Dec 16, 2026
+ * @modified Sat Dec 19, 2026
  */
 
 import { hasHidden, type MapDemand, type Sample } from "./sample.js";
@@ -26,6 +26,16 @@ export type SkillValues = Record<Skill, number>;
 
 /** Hard notes at which stamina counts in full. */
 const STAMINA_NOTES = 800;
+/** Play seconds (after the clock rate) a map needs before it asks for stamina. */
+export const STAMINA_MIN_SECONDS = 60;
+
+/**
+ * @function countsForStamina
+ * @param map {MapDemand} a map after mods
+ * @returns {boolean} whether the map is long enough to ask for stamina
+ */
+export const countsForStamina = (map: MapDemand): boolean => map.lengthSec >= STAMINA_MIN_SECONDS;
+
 /** Reading added when HD is on. */
 const HIDDEN_READING = 0.75;
 /** Circle size at which precision equals aim. */
@@ -35,12 +45,15 @@ const PRECISION_CS = 4;
  * @function demand
  * @param map {MapDemand} a map after mods
  * @param mods {readonly string[]} the mods, for HD
- * @returns {SkillValues} how much of each skill the map asks for
+ * @returns {SkillValues} how much of each skill the map asks for; stamina is 0 on maps
+ *          shorter than STAMINA_MIN_SECONDS
  */
 export const demand = (map: MapDemand, mods: readonly string[] = []): SkillValues => ({
   aim: map.aim,
   speed: map.speed,
-  stamina: map.speed * Math.sqrt(Math.min(1, map.speedNoteCount / STAMINA_NOTES)),
+  stamina: !countsForStamina(map)
+    ? 0
+    : map.speed * Math.sqrt(Math.min(1, map.speedNoteCount / STAMINA_NOTES)),
   accuracy: Math.max(0, map.od),
   reading: Math.max(0, map.ar) + (hasHidden(mods) ? HIDDEN_READING : 0),
   precision: map.aim * (map.cs / PRECISION_CS),

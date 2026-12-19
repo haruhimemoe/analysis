@@ -44,6 +44,27 @@ Each skill has its own unit. Compare a player's aim with a map's aim, not with t
 
 A rating follows usual play: scores far above or below the rest (outside 1.5 interquartile ranges) are dropped as pop-offs or bad days, and the rating is the mean of the best remaining values. `peak` keeps the single best; `spread` shows consistency. Scores lose half their weight every `halfLifeDays` (365 by default). Pinned scores count like best scores, so players who don't farm pp can still show their level.
 
+Maps shorter than a minute of play (`STAMINA_MIN_SECONDS`) ask for no stamina.
+
+## Skill index
+
+Ratings are in different units, so `profileIndex(profile)` turns each into a 0 to 100 number at the player's usual star rating (`usualStars`: the most played of NM, HD, HR, HDHR and DT). 50 means the player handles what maps at that star rating ask for; 100 means twice that. `profileIndexAt(profile, stars)` measures at a given star rating, so two players can share one scale. `weakestSkill(index, minConfidence)` names the lowest confident skill.
+
+## Sub-skills
+
+Each skill splits into sub-skills by map shape:
+
+| Skill | Sub-skills |
+| --- | --- |
+| aim | jumps, flow, sliders |
+| speed | bursts, streams, deathstreams |
+| stamina | sustained |
+| accuracy | od, rhythm |
+| reading | lowAr, highAr, hidden |
+| precision | smallCs, sharpAngles |
+
+Give a sample a `shape` (`MapShapeSchema`: jump, flow, slider, sharp angle, burst, stream and deathstream shares, longest run, rhythm change), read from the .osu file. `subDemand` and `subShares` give a map's sub-skill demand; `buildSubSkills(samples, stars, { now })` gives each sub-skill's rating, index (on its parent's scale, from 3 samples), sample count and drivers. Samples without a shape count toward skills only.
+
 ## More
 
 | Function | What it gives |

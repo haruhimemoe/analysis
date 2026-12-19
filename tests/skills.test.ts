@@ -3,12 +3,19 @@
  * @desc Demand, execution, accuracy and what a score shows.
  * @author David @dvhsh (https://dvh.sh)
  * @created Wed Dec 16, 2026
- * @modified Wed Dec 16, 2026
+ * @modified Sat Dec 19, 2026
  */
 
 import { describe, expect, it } from "vitest";
-import { accuracyShown, demand, execution, shown } from "../src/index.js";
-import { map, sample } from "./fixtures.js";
+import {
+  accuracyShown,
+  buildProfile,
+  countsForStamina,
+  demand,
+  execution,
+  shown,
+} from "../src/index.js";
+import { map, NOW, sample } from "./fixtures.js";
 
 describe("demand", () => {
   it("reads each skill from the map", () => {
@@ -63,5 +70,24 @@ describe("shown", () => {
 
   it("shows no accuracy on a fail", () => {
     expect(shown(sample({ passed: false })).accuracy).toBe(0);
+  });
+});
+
+describe("stamina on short maps", () => {
+  it("asks for no stamina under a minute of play", () => {
+    expect(countsForStamina(map({ lengthSec: 59 }))).toBe(false);
+    expect(demand(map({ lengthSec: 40 })).stamina).toBe(0);
+    expect(demand(map({ lengthSec: 60 })).stamina).toBe(2.5);
+  });
+
+  it("leaves short maps out of the stamina read", () => {
+    const short = Array.from({ length: 5 }, () => sample({ map: map({ lengthSec: 40 }) }));
+    const read = buildProfile(short, { now: NOW });
+    expect(read.ok && read.value.skills.stamina).toMatchObject({
+      rating: 0,
+      samples: 0,
+      confidence: 0,
+    });
+    expect(read.ok && read.value.skills.aim.samples).toBe(5);
   });
 });
