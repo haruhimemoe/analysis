@@ -20,7 +20,7 @@ const profile = buildProfile(samples, {
   adjustments: {
     excludeRanges: [{ from: "2026-12-17T00:00:00Z", to: "2026-12-17T23:59:59Z", reason: "off day" }],
     ignoreChokes: ["DT"],
-    claims: { aim: "strong", speed: "weak" },
+    claims: { aim: "strong", tapping: "weak" },
   },
 });
 if (!profile.ok) throw new Error(profile.error.message);
@@ -31,20 +31,22 @@ const plan = practicePlan(profile.value, candidates); // stretch maps by limitin
 
 ## Skills
 
-| Skill | From |
-| --- | --- |
-| aim | aim difficulty |
-| speed | speed difficulty |
-| stamina | speed, held over many hard notes |
-| accuracy | the OD a high accuracy is kept on |
-| reading | approach rate, plus HD |
-| precision | aim on small circles |
+Six skills in three tiers. Core mechanics always matter; the tourney tier is what tourney prep cares about.
 
-Each skill has its own unit. Compare a player's aim with a map's aim, not with their speed. The formulas are heuristics on difficulty attributes, version 0.
+| Tier | Skill | From |
+| --- | --- | --- |
+| core | aim | aim difficulty |
+| core | tapping | speed difficulty (stamina is a tapping sub-skill) |
+| reading | reading | approach rate, plus HD |
+| tourney | alt | tapping, on maps whose shape is mostly spaced, cut or odd-count streams |
+| tourney | tech | the mean of aim and tapping, on maps with rhythm changes, mixed snaps or slider tech |
+| tourney | precision | aim on small circles, a little more at high OD |
+
+`SKILL_TIERS` and `tierOf(skill)` give each skill's tier. OD is not a skill: it only feeds precision and its `highOd` sub-skill. alt and tech need a map `shape`; a map asks for them only when its focus on them reaches `FOCUS_MIN` (0.5).
+
+Each skill has its own unit. Compare a player's aim with a map's aim, not with their tapping. The formulas are heuristics on difficulty attributes and map shape.
 
 A rating follows usual play: scores far above or below the rest (outside 1.5 interquartile ranges) are dropped as pop-offs or bad days, and the rating is the mean of the best remaining values. `peak` keeps the single best; `spread` shows consistency. Scores lose half their weight every `halfLifeDays` (365 by default). Pinned scores count like best scores, so players who don't farm pp can still show their level.
-
-Maps shorter than a minute of play (`STAMINA_MIN_SECONDS`) ask for no stamina.
 
 ## Skill index
 
@@ -52,24 +54,26 @@ Ratings are in different units, so `profileIndex(profile)` turns each into a 0 t
 
 ## Sub-skills
 
-Each skill splits into sub-skills by map shape:
-
 | Skill | Sub-skills |
 | --- | --- |
-| aim | jumps, flow, sliders |
-| speed | bursts, streams, deathstreams |
-| stamina | sustained |
-| accuracy | od, rhythm |
+| aim | jumps, flow, sliders, sharpAngles |
+| tapping | bursts, streams, deathstreams, stamina |
 | reading | lowAr, highAr, hidden |
-| precision | smallCs, sharpAngles |
+| alt | spacedStreams, cutStreams, oddCounts |
+| tech | rhythmChanges, mixedSnaps, sliderTech |
+| precision | smallCs, highOd |
 
-Give a sample a `shape` (`MapShapeSchema`: jump, flow, slider, sharp angle, burst, stream and deathstream shares, longest run, rhythm change), read from the .osu file. `subDemand` and `subShares` give a map's sub-skill demand; `buildSubSkills(samples, stars, { now })` gives each sub-skill's rating, index (on its parent's scale, from 3 samples), sample count and drivers. Samples without a shape count toward skills only.
+`subFocus(map, shape, mods)` says how much a map is about each sub-skill (0 to 1). A map is evidence for a sub-skill only when that focus reaches `FOCUS_MIN`, and then it counts at its parent's full demand, so a sub-skill read is "the hardest maps of this kind the player handles" and a streamer's jump read comes from jump maps only. `buildSubSkills(samples, stars, { now })` gives each sub-skill's rating, index (on its parent's scale, from 3 samples), sample count and drivers. Reading, precision and stamina sub-skills come from difficulty alone; the rest need a sample `shape` (`MapShapeSchema`, read from the .osu file by the caller).
+
+## Shape and similarity
+
+A player's index says how good they are; their shape says what they are good at for their level. `skillShape(index)` and `subSkillShape(subs)` give each index minus the player's own mean. `skillSimilarity(a, b)` and `subSkillSimilarity(a, b)` compare two players' shapes with overall level removed: similar only when the root mean square gap is at most `SIMILAR_DISTANCE` (6 index points) and the shapes correlate at `SIMILAR_CORRELATION` (0.75) or more, or both are flat. `similarity(a, b)` does the same for any index record.
 
 ## More
 
 | Function | What it gives |
 | --- | --- |
-| `classifyMap(map, mods?)` | a map's primary category (a skill or "tech"), runner-up and skill shares |
+| `classifyMap(map, mods?, shape?)` | a map's primary category (a skill or "mixed"), runner-up and skill shares |
 | `playFrequency(plays, { timeZone, now, weeks })` | weekday by hour grid, plays per week, mod shares, star and length histograms, top mappers |
 | `skillDrivers(samples, skill, { now })` / `skillTrend(samples, skill)` | the scores behind a skill rating; its monthly top average |
 | `compareProfiles(a, b, pool?)` | who is ahead per skill, shared mod bucket and pool map |

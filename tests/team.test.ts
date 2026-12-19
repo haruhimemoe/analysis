@@ -3,15 +3,15 @@
  * @desc Team coverage, player assignment and draft advice.
  * @author David @dvhsh (https://dvh.sh)
  * @created Fri Dec 18, 2026
- * @modified Fri Dec 18, 2026
+ * @modified Sat Dec 19, 2026
  */
 
 import { describe, expect, it } from "vitest";
 import { assignPlayers, draftAdvice, teamProfile } from "../src/index.js";
 import { map, profile } from "./fixtures.js";
 
-const aimer = { id: "aimer", profile: profile({ aim: 4, speed: 2 }) };
-const streamer = { id: "streamer", profile: profile({ aim: 2.4, speed: 3.5, stamina: 3.5 }) };
+const aimer = { id: "aimer", profile: profile({ aim: 4, tapping: 2 }) };
+const streamer = { id: "streamer", profile: profile({ aim: 2.4, tapping: 3.5, alt: 3.5 }) };
 const allround = { id: "allround", profile: profile() };
 
 const pool = [
@@ -23,15 +23,15 @@ const pool = [
 
 describe("teamProfile", () => {
   it("names the holder of each best and the weak skills", () => {
-    const t = teamProfile([aimer, streamer, { id: "x", profile: profile({ accuracy: 6 }) }]);
+    const t = teamProfile([aimer, streamer, { id: "x", profile: profile({ reading: 6.5 }) }]);
     expect(t.skills.aim).toMatchObject({ best: 4, holder: "aimer" });
-    expect(t.skills.speed.holder).toBe("streamer");
-    expect(t.skills.accuracy.mean).toBeCloseTo(8);
+    expect(t.skills.tapping.holder).toBe("streamer");
+    expect(t.skills.reading.mean).toBeCloseTo(8.5);
     expect(t.buckets.NM?.holder).toBe("aimer");
     const weakAcc = teamProfile([
-      { id: "a", profile: profile({ accuracy: 5, aim: 3.3, speed: 3.1 }) },
+      { id: "a", profile: profile({ reading: 6, aim: 3.3, tapping: 3.1, alt: 3.1, tech: 3.2 }) },
     ]);
-    expect(weakAcc.weak).toEqual(["accuracy"]);
+    expect(weakAcc.weak).toEqual(["reading"]);
   });
 });
 

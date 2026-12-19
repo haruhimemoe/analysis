@@ -6,7 +6,7 @@
  *       the numbers; a profile reports them next to what the scores show.
  * @author David @dvhsh (https://dvh.sh)
  * @created Wed Dec 16, 2026
- * @modified Wed Dec 16, 2026
+ * @modified Sat Dec 19, 2026
  */
 
 import { z } from "zod";

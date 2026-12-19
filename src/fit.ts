@@ -6,11 +6,12 @@
  *       targets the skill that limits the player.
  * @author David @dvhsh (https://dvh.sh)
  * @created Wed Dec 16, 2026
- * @modified Wed Dec 16, 2026
+ * @modified Sat Dec 19, 2026
  */
 
 import type { Profile } from "./profile.js";
 import type { MapDemand } from "./sample.js";
+import type { MapShape } from "./shape.js";
 import { demand, SKILLS, type Skill } from "./skills.js";
 
 /** How a map sits against a player, from easy to out of reach. */
@@ -19,8 +20,14 @@ export const VERDICTS = ["comfortable", "playable", "stretch", "over", "unknown"
 /** One of VERDICTS. */
 export type Verdict = (typeof VERDICTS)[number];
 
-/** A map to fit: a caller's key (a pool slot, a beatmap id), the map after mods, its mods. */
-export type FitInput<K extends string = string> = { key: K; map: MapDemand; mods?: string[] };
+/** A map to fit: a caller's key (a pool slot, a beatmap id), the map after mods, its mods and
+ * its shape (without one the map asks for no alt or tech). */
+export type FitInput<K extends string = string> = {
+  key: K;
+  map: MapDemand;
+  mods?: string[];
+  shape?: MapShape;
+};
 
 /** How one map fits. */
 export type MapFit<K extends string = string> = {
@@ -53,7 +60,7 @@ const verdictOf = (load: number): Verdict => {
  *          A skill the map asks for that the player has no rating in makes it "unknown".
  */
 export const fitMap = <K extends string>(profile: Profile, input: FitInput<K>): MapFit<K> => {
-  const asked = demand(input.map, input.mods ?? []);
+  const asked = demand(input.map, input.mods ?? [], input.shape);
   const ratios: Partial<Record<Skill, number>> = {};
   let bottleneck: Skill | null = null;
   let load = 0;

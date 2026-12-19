@@ -1,63 +1,63 @@
 /**
  * @file src/skills.ts
- * @desc The skills, how much of each a map asks for (demand), and how much of each a score
- *       shows (shown = demand scaled by how well it was played). Every skill is in its own
- *       unit, so compare a skill only with the same skill: a player's aim with a map's aim.
- *       These are v0 heuristics built on difficulty attributes, not a ground truth.
+ * @desc How much of each skill a map asks for (demand), and how much of each a score shows
+ *       (shown = demand scaled by how well it was played). Every skill is in its own unit, so
+ *       compare a skill only with the same skill: a player's aim with a map's aim. alt and
+ *       tech are gated: a map asks for them only when its shape is mostly about them. These
+ *       are v0 heuristics built on difficulty attributes and map shape, not a ground truth.
  * @author David @dvhsh (https://dvh.sh)
  * @created Wed Dec 16, 2026
  * @modified Sat Dec 19, 2026
  */
 
-import { hasHidden, type MapDemand, type Sample } from "./sample.js";
+import { baseDemand, FOCUS_MIN, skillFocus, subFocus } from "./focus.js";
+import type { MapDemand, Sample } from "./sample.js";
+import type { MapShape } from "./shape.js";
+import { SKILLS, type Skill } from "./taxonomy.js";
 
-/**
- * The skills. aim and speed are star-rating parts. stamina is speed held over many hard
- * notes. accuracy is the OD a player keeps a high accuracy on. reading is approach rate,
- * harder with HD. precision is aim on small circles.
- */
-export const SKILLS = ["aim", "speed", "stamina", "accuracy", "reading", "precision"] as const;
-
-/** One of SKILLS. */
-export type Skill = (typeof SKILLS)[number];
+export {
+  countsForStamina,
+  FOCUS_MIN,
+  STAMINA_MIN_SECONDS,
+} from "./focus.js";
+export {
+  parentOf,
+  SKILL_TIERS,
+  SKILLS,
+  type Skill,
+  SUB_SKILL_IDS,
+  SUB_SKILLS,
+  type SubSkill,
+  TIERS,
+  type Tier,
+  tierOf,
+} from "./taxonomy.js";
 
 /** A number per skill. */
 export type SkillValues = Record<Skill, number>;
 
-/** Hard notes at which stamina counts in full. */
-const STAMINA_NOTES = 800;
-/** Play seconds (after the clock rate) a map needs before it asks for stamina. */
-export const STAMINA_MIN_SECONDS = 60;
-
-/**
- * @function countsForStamina
- * @param map {MapDemand} a map after mods
- * @returns {boolean} whether the map is long enough to ask for stamina
- */
-export const countsForStamina = (map: MapDemand): boolean => map.lengthSec >= STAMINA_MIN_SECONDS;
-
-/** Reading added when HD is on. */
-const HIDDEN_READING = 0.75;
-/** Circle size at which precision equals aim. */
-const PRECISION_CS = 4;
+/** Skills a map asks for only when its focus on them reaches FOCUS_MIN. */
+const GATED: ReadonlySet<Skill> = new Set(["alt", "tech"]);
 
 /**
  * @function demand
  * @param map {MapDemand} a map after mods
  * @param mods {readonly string[]} the mods, for HD
- * @returns {SkillValues} how much of each skill the map asks for; stamina is 0 on maps
- *          shorter than STAMINA_MIN_SECONDS
+ * @param shape {MapShape} its shape; without one, alt and tech are 0
+ * @returns {SkillValues} how much of each skill the map asks for
  */
-export const demand = (map: MapDemand, mods: readonly string[] = []): SkillValues => ({
-  aim: map.aim,
-  speed: map.speed,
-  stamina: !countsForStamina(map)
-    ? 0
-    : map.speed * Math.sqrt(Math.min(1, map.speedNoteCount / STAMINA_NOTES)),
-  accuracy: Math.max(0, map.od),
-  reading: Math.max(0, map.ar) + (hasHidden(mods) ? HIDDEN_READING : 0),
-  precision: map.aim * (map.cs / PRECISION_CS),
-});
+export const demand = (
+  map: MapDemand,
+  mods: readonly string[] = [],
+  shape?: MapShape,
+): SkillValues => {
+  const base = baseDemand(map, mods);
+  const focus = subFocus(map, shape, mods);
+  const out = {} as SkillValues;
+  for (const skill of SKILLS)
+    out[skill] = !GATED.has(skill) || skillFocus(focus, skill) >= FOCUS_MIN ? base[skill] : 0;
+  return out;
+};
 
 /** How a sample's misses and breaks are judged. */
 export type ExecutionOptions = { ignoreChokes?: boolean };
@@ -65,7 +65,7 @@ export type ExecutionOptions = { ignoreChokes?: boolean };
 /**
  * @function execution
  * @param sample {Sample} a score
- * @param options {ExecutionOptions} ignoreChokes judges only accuracy and the pass
+ * @param options {ExecutionOptions} ignoreChokes judges only the pass
  * @returns {number} 0 to 1: how cleanly the map was played
  */
 export const execution = (sample: Sample, options: ExecutionOptions = {}): number => {
@@ -84,21 +84,31 @@ export const accuracyShown = (accuracy: number): number =>
   Math.min(1, Math.max(0, (accuracy - 0.9) / 0.09));
 
 /**
- * @function shown
+ * @function performance
  * @param sample {Sample} a score
+ * @param skill {Skill} a skill
+ * @param options {ExecutionOptions} how to judge misses
+ * @returns {number} 0 to 1: how well the score played the skill. Precision also weighs
+ *          accuracy (half), since small circles at high OD are about hitting them well
+ */
+export const performance = (
+  sample: Sample,
+  skill: Skill,
+  options: ExecutionOptions = {},
+): number => {
+  const clean = execution(sample, options);
+  return skill === "precision" ? clean * (0.5 + 0.5 * accuracyShown(sample.accuracy)) : clean;
+};
+
+/**
+ * @function shown
+ * @param sample {Sample} a score (its shape, when present, feeds alt and tech)
  * @param options {ExecutionOptions} how to judge misses
  * @returns {SkillValues} how much of each skill the score shows
  */
 export const shown = (sample: Sample, options: ExecutionOptions = {}): SkillValues => {
-  const asked = demand(sample.map, sample.mods);
-  const clean = execution(sample, options);
-  const acc = accuracyShown(sample.accuracy);
-  return {
-    aim: asked.aim * clean,
-    speed: asked.speed * clean,
-    stamina: asked.stamina * clean,
-    accuracy: asked.accuracy * acc * (sample.passed ? 1 : 0),
-    reading: asked.reading * clean,
-    precision: asked.precision * clean,
-  };
+  const asked = demand(sample.map, sample.mods, sample.shape);
+  const out = {} as SkillValues;
+  for (const skill of SKILLS) out[skill] = asked[skill] * performance(sample, skill, options);
+  return out;
 };

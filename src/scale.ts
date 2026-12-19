@@ -1,6 +1,6 @@
 /**
  * @file src/scale.ts
- * @desc Each skill has its own unit (OD for accuracy, AR for reading, star parts for aim),
+ * @desc Each skill has its own unit (AR for reading, star parts for aim and tapping),
  *       so they can't be compared head on. This puts a skill value next to what a typical map
  *       of the same star rating asks for, giving a unitless "how much of this skill for its
  *       level". Used to classify maps, find a team's weak skills, and as the skill index: a
@@ -13,7 +13,8 @@
 
 import type { Profile } from "./profile.js";
 import type { Bucket } from "./sample.js";
-import { SKILLS, type Skill, type SkillValues } from "./skills.js";
+import type { SkillValues } from "./skills.js";
+import { SKILLS, type Skill } from "./taxonomy.js";
 
 const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
 
@@ -26,10 +27,10 @@ export const expectedAt = (stars: number): SkillValues => {
   const part = Math.max(0.1, stars * 0.52);
   return {
     aim: part,
-    speed: part,
-    stamina: part * 0.8,
-    accuracy: clamp(5 + stars * 0.65, 1, 11),
+    tapping: part,
     reading: clamp(6.5 + stars * 0.5, 1, 11),
+    alt: part,
+    tech: part,
     precision: part,
   };
 };
@@ -90,19 +91,15 @@ export type SkillIndex = {
  * @function profileIndexAt
  * @param profile {Profile} a profile
  * @param stars {number} the star rating to measure against, for comparing players on one scale
- * @returns {SkillIndex} each skill's index; a skill is null when its rating or confidence is 0.
- *          Stamina is measured at the lower of stars and its own long maps' stars
+ * @returns {SkillIndex} each skill's index; a skill is null when its rating or confidence is 0
  */
 export const profileIndexAt = (profile: Profile, stars: number): SkillIndex => {
   const skills = {} as SkillIndex["skills"];
   for (const skill of SKILLS) {
     const read = profile.skills[skill];
-    // Stamina only reads long maps, so it is measured at their stars when those are lower:
-    // a player who farms short DT maps is not held to DT stars on stamina.
-    const at = skill === "stamina" && read.stars > 0 ? Math.min(stars, read.stars) : stars;
     skills[skill] =
       read.rating > 0 && read.confidence > 0
-        ? { index: skillIndex(read.rating, skill, at), confidence: read.confidence }
+        ? { index: skillIndex(read.rating, skill, stars), confidence: read.confidence }
         : null;
   }
   return { stars, skills };

@@ -1,12 +1,12 @@
 /**
  * @file tests/fixtures.ts
- * @desc Helpers: a map after mods and a score on it, with overrides.
+ * @desc Helpers: a map after mods, a map shape and a score on it, with overrides.
  * @author David @dvhsh (https://dvh.sh)
  * @created Wed Dec 16, 2026
- * @modified Fri Dec 18, 2026
+ * @modified Sat Dec 19, 2026
  */
 
-import type { MapDemand, Profile, Sample, Skill } from "../src/index.js";
+import type { MapDemand, MapShape, Profile, Sample, Skill } from "../src/index.js";
 
 /** A 6* map with 3 aim and 2.5 speed. */
 export const map = (over: Partial<MapDemand> = {}): MapDemand => ({
@@ -22,6 +22,20 @@ export const map = (over: Partial<MapDemand> = {}): MapDemand => ({
   bpm: 180,
   lengthSec: 120,
   objects: 600,
+  ...over,
+});
+
+/** A plain shape: nothing in it reaches FOCUS_MIN for alt or tech. */
+export const shape = (over: Partial<MapShape> = {}): MapShape => ({
+  jumpShare: 0.1,
+  flowShare: 0,
+  sliderShare: 0.1,
+  sharpShare: 0,
+  burstShare: 0,
+  streamShare: 0,
+  deathShare: 0,
+  longestRun: 3,
+  rhythmChange: 0,
   ...over,
 });
 
@@ -50,10 +64,10 @@ export const NOW = new Date("2026-12-16T00:00:00Z");
 export const profile = (ratings: Partial<Record<Skill, number>> = {}, nmStars = 6): Profile => {
   const base: Record<Skill, number> = {
     aim: 3,
-    speed: 2.5,
-    stamina: 2.5,
-    accuracy: 9,
+    tapping: 2.5,
     reading: 9.5,
+    alt: 2.5,
+    tech: 2.75,
     precision: ratings.aim ?? 3,
     ...ratings,
   };

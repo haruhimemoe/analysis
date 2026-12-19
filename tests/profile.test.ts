@@ -3,7 +3,7 @@
  * @desc Ratings, recency, duplicates, adjustments, buckets and refusals.
  * @author David @dvhsh (https://dvh.sh)
  * @created Wed Dec 16, 2026
- * @modified Wed Dec 16, 2026
+ * @modified Sat Dec 19, 2026
  */
 
 import { describe, expect, it } from "vitest";
@@ -49,13 +49,13 @@ describe("buildProfile", () => {
         now: NOW,
         adjustments: {
           excludeRanges: [{ from: "2026-12-15T00:00:00Z", to: "2026-12-15T23:59:59Z" }],
-          claims: { speed: "weak" },
+          claims: { tapping: "weak" },
         },
       }),
     );
     expect(p.used).toBe(1);
     expect(p.excluded).toBe(1);
-    expect(p.skills.speed.claim).toBe("weak");
+    expect(p.skills.tapping.claim).toBe("weak");
   });
 
   it("lets ignored chokes keep a farm score's full value", () => {

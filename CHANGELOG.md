@@ -6,6 +6,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-19
+
+A new skill taxonomy and reads that tell players apart. Breaking.
+
+### Changed
+
+- `SKILLS` is now `aim`, `tapping`, `reading`, `alt`, `tech`, `precision`, in three tiers: core (aim, tapping), reading, and tourney (alt, tech, precision).
+- `speed` is renamed `tapping`. `stamina` and `accuracy` are removed as skills: stamina is now the `tapping.stamina` sub-skill, and OD only feeds `precision` (a little) and `precision.highOd`.
+- `SUB_SKILLS` is now aim: jumps, flow, sliders, sharpAngles; tapping: bursts, streams, deathstreams, stamina; reading: lowAr, highAr, hidden; alt: spacedStreams, cutStreams, oddCounts; tech: rhythmChanges, mixedSnaps, sliderTech; precision: smallCs, highOd. Removed ids: `speed.*`, `stamina.sustained`, `accuracy.od`, `accuracy.rhythm`, `precision.sharpAngles` (now `aim.sharpAngles`).
+- `demand(map, mods?, shape?)` takes the map's shape. alt and tech are asked for only when the shape's focus on them reaches `FOCUS_MIN`; without a shape they are 0. Precision is aim times CS / 4, scaled 0.8 to 1 by OD, and its shown value weighs accuracy by half.
+- `subDemand` and `subShares` take `shape` as `MapShape | undefined`. A sub-skill is asked for at its parent's full demand when the map's focus on it reaches `FOCUS_MIN`, else 0, so sub-skill reads come from evidence maps only instead of echoing the parent. Reading, precision and stamina sub-skills no longer need a shape.
+- `classifyMap(map, mods?, shape?)`: `MAP_CATEGORIES` is `SKILLS` plus `"mixed"`. Close calls are "mixed" (they were "tech"); slider-heavy aim maps and shapes about rhythm, snaps or slider tech are "tech".
+- `FitInput` takes an optional `shape`, so pools can be fit on alt and tech.
+- `expectedAt` returns the new skills. `profileIndexAt` no longer measures stamina at its own stars (stamina is a sub-skill now).
+
+### Added
+
+- `TIERS`, `SKILL_TIERS`, `tierOf` and the `Tier` type.
+- `subFocus`, `skillFocus`, `baseDemand`, `FOCUS_MIN` and `performance`.
+- Shape and similarity: `shapeOf`, `skillShape`, `subSkillShape`, `similarity`, `skillSimilarity`, `subSkillSimilarity`, `MIN_SHARED`, `SIMILAR_DISTANCE`, `SIMILAR_CORRELATION`, `FLAT` and the `Similarity` and `IndexValues` types. Each player's indexes are centred on their own mean, so two players are similar only when their strengths match, whatever their level.
+- `MapShapeSchema` takes four optional shares (missing reads as 0): `spacedStreamShare`, `cutStreamShare`, `oddBurstShare` (alt) and `snapMix` (tech).
+
 ## [0.2.0] - 2026-12-19
 
 ### Added
@@ -37,6 +59,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `buildProfile`: per skill a rating, peak, spread, outlier count and confidence, and per-bucket reads. A rating is the recency-weighted mean of a player's best typical scores: pop-off and bad-day scores outside Tukey fences (1.5 IQR) are dropped, so it follows usual play.
 - `fitMap`, `fitPool` and `practicePlan`: how a player fits a map or a mappool, the limiting skill and a verdict (`VERDICTS`).
 
-[unreleased]: https://github.com/haruhimemoe/analysis/compare/v0.2.0...HEAD
+[unreleased]: https://github.com/haruhimemoe/analysis/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/haruhimemoe/analysis/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/haruhimemoe/analysis/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/haruhimemoe/analysis/releases/tag/v0.1.0

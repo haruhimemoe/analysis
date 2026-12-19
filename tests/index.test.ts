@@ -49,22 +49,15 @@ describe("skillIndex", () => {
 
 describe("profileIndex", () => {
   it("indexes every skill at the usual stars", () => {
-    const index = profileIndex(profile({ stamina: 1.25 }));
+    const index = profileIndex(profile({ alt: 1.56 }));
     expect(index?.stars).toBe(6);
     expect(index?.skills.aim).toEqual({ index: 48, confidence: 1 });
-    expect(index?.skills.stamina?.index).toBe(25);
-  });
-
-  it("measures stamina at its own long maps' stars when they sit below the usual stars", () => {
-    const p = profile({ stamina: 1.25 });
-    const dtFarmer = { ...p, skills: { ...p.skills, stamina: { ...p.skills.stamina, stars: 3 } } };
-    // stamina 1.25 against 3 star maps (expected 1.248) reads as about even, not weak
-    expect(profileIndex(dtFarmer)?.skills.stamina?.index).toBe(50);
+    expect(index?.skills.alt?.index).toBe(25);
   });
 
   it("nulls skills without a read and is null without usual stars", () => {
-    const p = profile({ stamina: 0 });
-    expect(profileIndex(p)?.skills.stamina).toBeNull();
+    const p = profile({ alt: 0 });
+    expect(profileIndex(p)?.skills.alt).toBeNull();
     expect(profileIndex({ ...p, buckets: {} })).toBeNull();
   });
 
@@ -80,18 +73,18 @@ describe("weakestSkill", () => {
     stars: 6,
     skills: {
       aim: { index: 60, confidence: 1 },
-      speed: { index: 55, confidence: 1 },
-      stamina: { index: 20, confidence: 0.2 },
-      accuracy: { index: 55, confidence: 1 },
+      tapping: { index: 55, confidence: 1 },
       reading: null,
+      alt: { index: 20, confidence: 0.2 },
+      tech: { index: 55, confidence: 1 },
       precision: { index: 70, confidence: 1 },
       ...over,
     },
   });
 
   it("picks the lowest confident index, ties in SKILLS order", () => {
-    expect(weakestSkill(index({}), 0.5)).toBe("speed");
-    expect(weakestSkill(index({}), 0.1)).toBe("stamina");
+    expect(weakestSkill(index({}), 0.5)).toBe("tapping");
+    expect(weakestSkill(index({}), 0.1)).toBe("alt");
   });
 
   it("is null when nothing is confident enough", () => {

@@ -25,7 +25,11 @@
 | `src/index.ts` | The root exports. |
 | `src/result.ts` | `Result`, error codes. |
 | `src/sample.ts` | `MapDemandSchema` (a map after mods), `SampleSchema` (a score), mod buckets. |
-| `src/skills.ts` | `SKILLS`; `demand` (what a map asks for), `execution`, `shown` (what a score shows). |
+| `src/taxonomy.ts` | `SKILLS`, `TIERS`, `SKILL_TIERS`, `tierOf`, `SUB_SKILLS`, `SUB_SKILL_IDS`, `parentOf`. No imports. |
+| `src/focus.ts` | `subFocus` (how much a map is about each sub-skill), `baseDemand`, `FOCUS_MIN`, stamina rule. |
+| `src/skills.ts` | `demand` (what a map asks for, alt and tech gated by focus), `execution`, `performance`, `shown`. |
+| `src/subskills.ts` | `subDemand`, `subShares`, `buildSubSkills`: sub-skill reads from evidence maps only. |
+| `src/compare.ts` | `compareProfiles`, `edgeOf`; shapes (`skillShape`, `subSkillShape`) and level-free `similarity`. |
 | `src/adjust.ts` | `AdjustmentsSchema`: off-day ranges, dropped scores, ignored chokes per bucket, claims; `judge`. |
 | `src/stats.ts` | `quantile`, `typical`: Tukey fences drop pop-off and bad-day scores; recency-weighted mean of the rest. |
 | `src/profile.ts` | `buildProfile`: per-skill rating, peak, spread, outliers, confidence; per-bucket reads. |

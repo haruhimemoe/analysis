@@ -1,6 +1,6 @@
 /**
  * @file tests/skills.test.ts
- * @desc Demand, execution, accuracy and what a score shows.
+ * @desc The taxonomy, demand (with the alt and tech gates), execution and what a score shows.
  * @author David @dvhsh (https://dvh.sh)
  * @created Wed Dec 16, 2026
  * @modified Sat Dec 19, 2026
@@ -9,32 +9,47 @@
 import { describe, expect, it } from "vitest";
 import {
   accuracyShown,
-  buildProfile,
   countsForStamina,
   demand,
   execution,
+  SKILLS,
   shown,
+  TIERS,
+  tierOf,
 } from "../src/index.js";
-import { map, NOW, sample } from "./fixtures.js";
+import { map, sample, shape } from "./fixtures.js";
+
+describe("taxonomy", () => {
+  it("puts aim and tapping in core, reading alone, and alt, tech, precision in tourney", () => {
+    expect(TIERS.flatMap((t) => SKILLS.filter((s) => tierOf(s) === t))).toEqual([
+      "aim",
+      "tapping",
+      "reading",
+      "alt",
+      "tech",
+      "precision",
+    ]);
+  });
+});
 
 describe("demand", () => {
-  it("reads each skill from the map", () => {
-    expect(demand(map())).toEqual({
-      aim: 3,
-      speed: 2.5,
-      stamina: 2.5,
-      accuracy: 9,
-      reading: 9.5,
-      precision: 3,
-    });
+  it("reads core skills from the map and asks for no alt or tech without a shape", () => {
+    const d = demand(map());
+    expect(d).toMatchObject({ aim: 3, tapping: 2.5, reading: 9.5, alt: 0, tech: 0 });
+    expect(d.precision).toBeCloseTo(3 * 0.98);
   });
 
-  it("adds reading for HD, scales stamina by hard notes and precision by CS", () => {
-    const d = demand(map({ speedNoteCount: 200, cs: 5, od: -1 }), ["HD"]);
+  it("asks for alt and tech only when the shape is mostly about them", () => {
+    expect(demand(map(), [], shape({ spacedStreamShare: 0.1 })).alt).toBe(0);
+    expect(demand(map(), [], shape({ spacedStreamShare: 0.2 })).alt).toBe(2.5);
+    expect(demand(map(), [], shape({ rhythmChange: 0.3 })).tech).toBe(2.75);
+    expect(demand(map(), [], shape({ rhythmChange: 0.1 })).tech).toBe(0);
+  });
+
+  it("adds reading for HD and scales precision by CS and OD", () => {
+    const d = demand(map({ cs: 5, od: 10 }), ["HD"]);
     expect(d.reading).toBe(10.25);
-    expect(d.stamina).toBeCloseTo(1.25);
     expect(d.precision).toBeCloseTo(3.75);
-    expect(d.accuracy).toBe(0);
   });
 });
 
@@ -62,32 +77,20 @@ describe("accuracyShown", () => {
 });
 
 describe("shown", () => {
-  it("scales demand by execution and accuracy by the score's accuracy", () => {
+  it("scales demand by execution, and precision by accuracy too", () => {
     const s = shown(sample({ accuracy: 0.945, misses: 1 }));
     expect(s.aim).toBeCloseTo(3 * 0.96);
-    expect(s.accuracy).toBeCloseTo(4.5);
+    expect(s.precision).toBeCloseTo(3 * 0.98 * 0.96 * 0.75);
   });
 
-  it("shows no accuracy on a fail", () => {
-    expect(shown(sample({ passed: false })).accuracy).toBe(0);
+  it("reads alt from the sample's shape", () => {
+    expect(shown(sample({ shape: shape({ cutStreamShare: 0.2 }) })).alt).toBe(2.5);
   });
 });
 
-describe("stamina on short maps", () => {
-  it("asks for no stamina under a minute of play", () => {
+describe("countsForStamina", () => {
+  it("needs a minute of play", () => {
     expect(countsForStamina(map({ lengthSec: 59 }))).toBe(false);
-    expect(demand(map({ lengthSec: 40 })).stamina).toBe(0);
-    expect(demand(map({ lengthSec: 60 })).stamina).toBe(2.5);
-  });
-
-  it("leaves short maps out of the stamina read", () => {
-    const short = Array.from({ length: 5 }, () => sample({ map: map({ lengthSec: 40 }) }));
-    const read = buildProfile(short, { now: NOW });
-    expect(read.ok && read.value.skills.stamina).toMatchObject({
-      rating: 0,
-      samples: 0,
-      confidence: 0,
-    });
-    expect(read.ok && read.value.skills.aim.samples).toBe(5);
+    expect(countsForStamina(map({ lengthSec: 60 }))).toBe(true);
   });
 });

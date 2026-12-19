@@ -25,7 +25,25 @@ export {
   MIN_SHARE,
   MIX_MARGIN,
 } from "./classify.js";
-export { type Comparison, compareProfiles, type Edge, EVEN, edgeOf } from "./compare.js";
+export {
+  type Comparison,
+  compareProfiles,
+  type Edge,
+  EVEN,
+  edgeOf,
+  FLAT,
+  type IndexValues,
+  MIN_SHARED,
+  SIMILAR_CORRELATION,
+  SIMILAR_DISTANCE,
+  type Similarity,
+  shapeOf,
+  similarity,
+  skillShape,
+  skillSimilarity,
+  subSkillShape,
+  subSkillSimilarity,
+} from "./compare.js";
 export {
   type FitInput,
   fitMap,
@@ -36,6 +54,7 @@ export {
   VERDICTS,
   type Verdict,
 } from "./fit.js";
+export { baseDemand, FOCUS_MIN, skillFocus, subFocus } from "./focus.js";
 export {
   type Bin,
   type Frequency,
@@ -81,8 +100,7 @@ export {
   demand,
   type ExecutionOptions,
   execution,
-  SKILLS,
-  type Skill,
+  performance,
   type SkillValues,
   STAMINA_MIN_SECONDS,
   shown,
@@ -90,14 +108,22 @@ export {
 export {
   buildSubSkills,
   MIN_SUB_SAMPLES,
-  parentOf,
-  SUB_SKILL_IDS,
-  SUB_SKILLS,
-  type SubSkill,
   type SubSkillRead,
   subDemand,
   subShares,
 } from "./subskills.js";
+export {
+  parentOf,
+  SKILL_TIERS,
+  SKILLS,
+  type Skill,
+  SUB_SKILL_IDS,
+  SUB_SKILLS,
+  type SubSkill,
+  TIERS,
+  type Tier,
+  tierOf,
+} from "./taxonomy.js";
 export {
   type Assignment,
   assignPlayers,

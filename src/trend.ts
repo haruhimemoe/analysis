@@ -3,7 +3,7 @@
  * @desc One skill in detail: the scores that drive its rating and how it moved month by month.
  * @author David @dvhsh (https://dvh.sh)
  * @created Fri Dec 18, 2026
- * @modified Fri Dec 18, 2026
+ * @modified Sat Dec 19, 2026
  */
 
 import type { Sample } from "./sample.js";

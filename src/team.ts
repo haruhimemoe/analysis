@@ -4,7 +4,7 @@
  *       should play each map of a pool, and pick and ban advice against another team.
  * @author David @dvhsh (https://dvh.sh)
  * @created Fri Dec 18, 2026
- * @modified Fri Dec 18, 2026
+ * @modified Sat Dec 19, 2026
  */
 
 import { z } from "zod";
