@@ -4,7 +4,7 @@
  *       stays peer-only, browser-safe, headed and small.
  * @author David @dvhsh (https://dvh.sh)
  * @created Wed Dec 16, 2026
- * @modified Sat Dec 19, 2026
+ * @modified Mon Dec 21, 2026
  */
 
 import { readdirSync, readFileSync } from "node:fs";
@@ -86,9 +86,23 @@ const API = [
   "subSkillShape",
   "subSkillSimilarity",
   "tierOf",
+  "gateFocus",
+  "hasTag",
+  "isSuggestion",
+  "mapTags",
+  "osuFeatures",
+  "parseOsuFile",
+  "SUB_SKILL_TRUST",
+  "TAG_IDS",
+  "TAG_THRESHOLDS",
+  "TAG_TRUST",
+  "tagFocus",
+  "tagsFromFeatures",
 ];
 
-const files = readdirSync("src").map((f) => [f, readFileSync(join("src", f), "utf8")] as const);
+const files = readdirSync("src")
+  .filter((f) => f.endsWith(".ts"))
+  .map((f) => [f, readFileSync(join("src", f), "utf8")] as const);
 
 describe("public API", () => {
   it("exports exactly the pinned names", () => {
@@ -99,7 +113,7 @@ describe("public API", () => {
 describe("src/", () => {
   it.each(files)("%s imports only zod and itself", (_, text) => {
     for (const [, from] of text.matchAll(/from "([^"]+)"/g)) {
-      expect(from === "zod" || /^\.\/[\w-]+\.js$/.test(from ?? "")).toBe(true);
+      expect(from === "zod" || /^\.\/[\w-]+\.js(on)?$/.test(from ?? "")).toBe(true);
     }
   });
 

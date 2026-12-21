@@ -9,7 +9,7 @@
  * @modified Sat Dec 19, 2026
  */
 
-import { baseDemand, skillFocus, subFocus } from "./focus.js";
+import { baseDemand, gateFocus } from "./focus.js";
 import type { MapDemand } from "./sample.js";
 import { relative } from "./scale.js";
 import type { MapShape } from "./shape.js";
@@ -57,11 +57,13 @@ export const classifyMap = (
   shape?: MapShape,
 ): MapClass => {
   const rel = relative(baseDemand(map, mods), map.stars);
-  const focus = subFocus(map, shape, mods);
   // alt, tech and precision are tapping and aim with a twist; judge them by the twist alone.
-  rel.alt = shape ? 0.4 + skillFocus(focus, "alt") : 0;
-  rel.tech = shape ? 0.4 + skillFocus(focus, "tech") : 0;
-  rel.precision = (map.cs / PRECISION_CS) * (map.od >= 10 ? 1.05 : 1);
+  rel.alt = shape ? 0.4 + gateFocus(map, shape, mods, "alt") : 0;
+  rel.tech = shape ? 0.4 + gateFocus(map, shape, mods, "tech") : 0;
+  rel.precision =
+    shape?.tags?.precision !== undefined
+      ? 0.4 + gateFocus(map, shape, mods, "precision")
+      : (map.cs / PRECISION_CS) * (map.od >= 10 ? 1.05 : 1);
   const raw = SKILLS.map((s) => Math.max(0, (Number.isFinite(rel[s]) ? rel[s] : 0) - BASELINE));
   const total = raw.reduce((n, v) => n + v, 0);
   const shares = {} as Record<Skill, number>;

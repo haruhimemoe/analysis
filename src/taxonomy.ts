@@ -4,7 +4,7 @@
  *       and the sub-skills of each. No imports, so every other module can lean on it.
  * @author David @dvhsh (https://dvh.sh)
  * @created Sat Dec 19, 2026
- * @modified Sat Dec 19, 2026
+ * @modified Mon Dec 21, 2026
  */
 
 /**
@@ -43,11 +43,11 @@ export const tierOf = (skill: Skill): Tier => SKILL_TIERS[skill];
 /** The sub-skills of each skill. */
 export const SUB_SKILLS = {
   aim: ["jumps", "flow", "sliders", "sharpAngles"],
-  tapping: ["bursts", "streams", "deathstreams", "stamina"],
+  tapping: ["bursts", "streams", "stamina"],
   reading: ["lowAr", "highAr", "hidden"],
   alt: ["spacedStreams", "cutStreams", "oddCounts"],
   tech: ["rhythmChanges", "mixedSnaps", "sliderTech"],
-  precision: ["smallCs", "highOd"],
+  precision: ["highOd"],
 } as const satisfies Record<Skill, readonly string[]>;
 
 /** A sub-skill id, "<skill>.<sub>", like "aim.jumps". */
@@ -57,6 +57,21 @@ export type SubSkill = { [S in Skill]: `${S}.${(typeof SUB_SKILLS)[S][number]}` 
 export const SUB_SKILL_IDS: readonly SubSkill[] = SKILLS.flatMap((skill) =>
   SUB_SKILLS[skill].map((sub) => `${skill}.${sub}` as SubSkill),
 );
+
+/** How far a sub-skill's read is trusted. Suggestions come from tags or heuristics that agree
+ * with players less often (flow aim, sharp angles, cut streams): show them as hints. */
+export const SUB_SKILL_TRUST = {
+  "aim.flow": "suggestion",
+  "aim.sharpAngles": "suggestion",
+  "alt.cutStreams": "suggestion",
+} as const satisfies Partial<Record<SubSkill, "suggestion">>;
+
+/**
+ * @function isSuggestion
+ * @param sub {SubSkill} a sub-skill id
+ * @returns {boolean} whether its read is a suggestion rather than a shown read
+ */
+export const isSuggestion = (sub: SubSkill): boolean => sub in SUB_SKILL_TRUST;
 
 /**
  * @function parentOf

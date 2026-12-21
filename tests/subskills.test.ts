@@ -24,7 +24,6 @@ describe("subDemand", () => {
     expect(d["reading.highAr"]).toBe(10.75);
     expect(d["reading.hidden"]).toBe(10.75);
     expect(d["reading.lowAr"]).toBe(0);
-    expect(d["precision.smallCs"]).toBeCloseTo(3.75);
     expect(d["precision.highOd"]).toBeCloseTo(3.75);
     expect(d["tapping.stamina"]).toBe(2.5);
   });
@@ -74,11 +73,11 @@ describe("buildSubSkills", () => {
   });
 
   it("weighs accuracy into precision sub-skills", () => {
-    const small = map({ cs: 5.5 });
+    const small = map({ cs: 5.5, od: 10 });
     const sharp = [1, 2, 3].map(() => sample({ map: small, accuracy: 0.99 }));
     const sloppy = [1, 2, 3].map(() => sample({ map: small, accuracy: 0.9 }));
-    const a = buildSubSkills(sharp, 6, { now: NOW })["precision.smallCs"].rating;
-    const b = buildSubSkills(sloppy, 6, { now: NOW })["precision.smallCs"].rating;
+    const a = buildSubSkills(sharp, 6, { now: NOW })["precision.highOd"].rating;
+    const b = buildSubSkills(sloppy, 6, { now: NOW })["precision.highOd"].rating;
     expect(b).toBeCloseTo(a / 2);
   });
 });

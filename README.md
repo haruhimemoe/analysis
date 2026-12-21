@@ -42,7 +42,7 @@ Six skills in three tiers. Core mechanics always matter; the tourney tier is wha
 | tourney | tech | the mean of aim and tapping, on maps with rhythm changes, mixed snaps or slider tech |
 | tourney | precision | aim on small circles, a little more at high OD |
 
-`SKILL_TIERS` and `tierOf(skill)` give each skill's tier. OD is not a skill: it only feeds precision and its `highOd` sub-skill. alt and tech need a map `shape`; a map asks for them only when its focus on them reaches `FOCUS_MIN` (0.5).
+`SKILL_TIERS` and `tierOf(skill)` give each skill's tier. OD is not a skill: it only feeds precision and its `highOd` sub-skill. alt and tech need a map `shape`; a map asks for them only when its focus on them reaches `FOCUS_MIN` (0.5), or, with map tags, when their tag reaches its threshold (precision too).
 
 Each skill has its own unit. Compare a player's aim with a map's aim, not with their tapping. The formulas are heuristics on difficulty attributes and map shape.
 
@@ -57,13 +57,21 @@ Ratings are in different units, so `profileIndex(profile)` turns each into a 0 t
 | Skill | Sub-skills |
 | --- | --- |
 | aim | jumps, flow, sliders, sharpAngles |
-| tapping | bursts, streams, deathstreams, stamina |
+| tapping | bursts, streams, stamina |
 | reading | lowAr, highAr, hidden |
 | alt | spacedStreams, cutStreams, oddCounts |
 | tech | rhythmChanges, mixedSnaps, sliderTech |
-| precision | smallCs, highOd |
+| precision | highOd |
 
 `subFocus(map, shape, mods)` says how much a map is about each sub-skill (0 to 1). A map is evidence for a sub-skill only when that focus reaches `FOCUS_MIN`, and then it counts at its parent's full demand, so a sub-skill read is "the hardest maps of this kind the player handles" and a streamer's jump read comes from jump maps only. `buildSubSkills(samples, stars, { now })` gives each sub-skill's rating, index (on its parent's scale, from 3 samples), sample count and drivers. Reading, precision and stamina sub-skills come from difficulty alone; the rest need a sample `shape` (`MapShapeSchema`, read from the .osu file by the caller).
+
+`SUB_SKILL_TRUST` and `isSuggestion(sub)` mark the reads players agree with less often (flow, sharp angles, cut streams): show them as hints.
+
+## Map tags
+
+`mapTags(osuText)` reads a .osu file (before mods) and returns how sure the shipped models are that the map carries each of `TAG_IDS`, 0 to 1: jumps, streams, tech, spacedStreams, sliderTech, stamina, alt, precision, bursts, flowAim and sharpJumps. The models were trained on osu!'s player-voted user tags over 4,000 difficulties of 4 stars and up. A map carries a tag when its confidence reaches `TAG_THRESHOLDS[tag]` (`hasTag`), set so about 75% of tagged maps really carry it (85% for alt, precision and bursts, 65% for the suggestion-only flowAim and sharpJumps). Reading, overlaps, cut streams and wide jumps are not shipped: players tag them too unevenly to learn.
+
+Put the result in a shape's `tags`. Then the tagged sub-skills read their tag instead of the shape's shares, and alt, tech and precision are asked for only when their own tag reaches its threshold. `osuFeatures(osuText)` gives the hand features the models read, and `tagsFromFeatures` scores them. About 2 ms a map in Node.
 
 ## Shape and similarity
 

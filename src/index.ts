@@ -5,7 +5,7 @@
  *       mappool or a practice list.
  * @author David @dvhsh (https://dvh.sh)
  * @created Wed Dec 16, 2026
- * @modified Sat Dec 19, 2026
+ * @modified Mon Dec 21, 2026
  */
 
 export {
@@ -44,6 +44,7 @@ export {
   subSkillShape,
   subSkillSimilarity,
 } from "./compare.js";
+export { type Features, osuFeatures } from "./features.js";
 export {
   type FitInput,
   fitMap,
@@ -54,7 +55,7 @@ export {
   VERDICTS,
   type Verdict,
 } from "./fit.js";
-export { baseDemand, FOCUS_MIN, skillFocus, subFocus } from "./focus.js";
+export { baseDemand, FOCUS_MIN, gateFocus, skillFocus, subFocus } from "./focus.js";
 export {
   type Bin,
   type Frequency,
@@ -63,6 +64,7 @@ export {
   type PlayTimes,
   playFrequency,
 } from "./frequency.js";
+export { type HitObject, type OsuFile, parseOsuFile, type TimingPoint } from "./osu-file.js";
 export {
   type BucketRead,
   buildProfile,
@@ -113,11 +115,25 @@ export {
   subShares,
 } from "./subskills.js";
 export {
+  hasTag,
+  type MapTags,
+  mapTags,
+  TAG_IDS,
+  TAG_THRESHOLDS,
+  TAG_TRUST,
+  type TagId,
+  type TagTrust,
+  tagFocus,
+  tagsFromFeatures,
+} from "./tags.js";
+export {
+  isSuggestion,
   parentOf,
   SKILL_TIERS,
   SKILLS,
   type Skill,
   SUB_SKILL_IDS,
+  SUB_SKILL_TRUST,
   SUB_SKILLS,
   type SubSkill,
   TIERS,

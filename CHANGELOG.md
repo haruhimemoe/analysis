@@ -6,6 +6,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-21
+
+Map tags learned from players. Sub-skills trimmed to the reads players agree with. Breaking.
+
+### Added
+
+- `mapTags(osuText)`: how sure the shipped models are that a map is a jump, stream, tech, spaced stream, slider tech, stamina, alt, precision, burst, flow aim or sharp jump map, 0 to 1 each (`TAG_IDS`, `MapTags`). Trained on osu!'s player-voted user tags over 4,000 difficulties of 4 stars and up: logistic regression for most tags, small gradient-boosted trees for alt and precision. The models ship as JSON inside the package. About 2 ms a map.
+- `TAG_THRESHOLDS`, `hasTag`, `tagFocus`, `TAG_TRUST`: a tag counts when its confidence reaches its threshold, set for 75% precision (85% for alt, precision and bursts; 65% for the suggestion-only flowAim and sharpJumps).
+- `osuFeatures`, `tagsFromFeatures` and `parseOsuFile`: the hand features the models read, and a small .osu reader.
+- `MapShapeSchema` takes optional `tags` (confidences by tag id).
+- `gateFocus`: the focus that gates alt, tech and precision.
+- `SUB_SKILL_TRUST` and `isSuggestion`: flow, sharp angles and cut streams are suggestions, not shown reads.
+
+### Changed
+
+- With `shape.tags`, the tagged sub-skills (jumps, flow, sharp angles, bursts, streams, stamina, spaced streams, slider tech) read their tag instead of the shape's shares, and alt, tech and precision are asked for only when their own tag reaches its threshold. Without tags, 0.3.0's share heuristics stand and precision stays ungated.
+- With tags, `classifyMap` judges alt, tech and precision by their tags.
+
+### Removed
+
+- The `tapping.deathstreams` sub-skill (nobody tags it; stamina covers long runs) and `precision.smallCs` (small circles are what precision means). `MapShape.deathShare` is optional and unused.
+
 ## [0.3.0] - 2026-12-19
 
 A new skill taxonomy and reads that tell players apart. Breaking.

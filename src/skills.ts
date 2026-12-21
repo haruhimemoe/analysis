@@ -10,7 +10,7 @@
  * @modified Sat Dec 19, 2026
  */
 
-import { baseDemand, FOCUS_MIN, skillFocus, subFocus } from "./focus.js";
+import { baseDemand, FOCUS_MIN, gateFocus } from "./focus.js";
 import type { MapDemand, Sample } from "./sample.js";
 import type { MapShape } from "./shape.js";
 import { SKILLS, type Skill } from "./taxonomy.js";
@@ -43,7 +43,8 @@ const GATED: ReadonlySet<Skill> = new Set(["alt", "tech"]);
  * @function demand
  * @param map {MapDemand} a map after mods
  * @param mods {readonly string[]} the mods, for HD
- * @param shape {MapShape} its shape; without one, alt and tech are 0
+ * @param shape {MapShape} its shape; without one, alt and tech are 0. With tags, alt, tech
+ *        and precision are asked for only when their tag reaches its threshold
  * @returns {SkillValues} how much of each skill the map asks for
  */
 export const demand = (
@@ -52,10 +53,12 @@ export const demand = (
   shape?: MapShape,
 ): SkillValues => {
   const base = baseDemand(map, mods);
-  const focus = subFocus(map, shape, mods);
   const out = {} as SkillValues;
-  for (const skill of SKILLS)
-    out[skill] = !GATED.has(skill) || skillFocus(focus, skill) >= FOCUS_MIN ? base[skill] : 0;
+  for (const skill of SKILLS) {
+    const gated =
+      GATED.has(skill) || (skill === "precision" && shape?.tags?.precision !== undefined);
+    out[skill] = !gated || gateFocus(map, shape, mods, skill) >= FOCUS_MIN ? base[skill] : 0;
+  }
   return out;
 };
 
